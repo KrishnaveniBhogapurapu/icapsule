@@ -1,0 +1,25 @@
+{
+  "mode": "video",
+  "query": "sample youtube query",
+  "results": [
+    {
+      "videoId": "dQw4w9WgXcQ",
+      "title": "Sample Video Result 1",
+      "channel": "Sample Channel",
+      "thumbnailUrl": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+      "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "watchUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "publishedAt": "2020-01-01T00:00:00Z"
+    },
+    {
+      "videoId": "9bZkp7q19f0",
+      "title": "Sample Video Result 2",
+      "channel": "Sample Channel 2",
+      "thumbnailUrl": "https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg",
+      "embedUrl": "https://www.youtube.com/embed/9bZkp7q19f0",
+      "watchUrl": "https://www.youtube.com/watch?v=9bZkp7q19f0",
+      "publishedAt": "2021-06-15T12:00:00Z"
+    }
+  ],
+  "nextPageToken": "mock-next-page-token"
+}

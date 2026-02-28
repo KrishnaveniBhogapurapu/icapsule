@@ -1,0 +1,22 @@
+# Components Guide
+
+## Scope
+Reusable UI and providers.
+
+## Responsibilities
+- Keep components composable and presentational where possible.
+- Centralize app providers and shared UI behavior.
+- Own authenticated shell layout (`app-shell`) including sidebar/drawer nav behavior and streamlined nav items (`Explore`, `My Capsules`, create action event dispatch).
+- Own shared modal primitives used by capsule create/edit and video preview flows.
+- Own capsule create/edit modal UX including progressive cover editing (compact preview + "Change Cover Image"), tabbed cover sources (upload/URL/saved thumbnails), and fallback preview from saved YouTube thumbnails when no custom cover is set.
+- Own capsule selection modal UX used by explore add-actions (search + multi-select capsules + confirm).
+- Own capsule workspace add-content modal flow (mode picker + per-type input states for YouTube/Web/Document upload).
+
+## Guardrails
+- Avoid API side effects directly in generic components.
+- Keep shell components route-agnostic; page-specific data fetching stays in route files.
+## Maintenance Rule
+- Update this file whenever code in this module changes (new feature, refactor, bugfix, rename, or file move).
+- Keep scope/responsibilities and API/contracts in sync with the current implementation.
+- If a change affects another module, update both modules' `AGENTS.md` files.
+

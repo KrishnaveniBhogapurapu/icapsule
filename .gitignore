@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+apps/*/node_modules/
+.pnpm-store/
+
+# build caches and outputs
+.turbo/
+apps/web/.next/
+apps/api/dist/
+dist/
+coverage/
+
+# generated TypeScript build metadata
+*.tsbuildinfo
+apps/web/tsconfig.tsbuildinfo
+apps/api/tsconfig.tsbuildinfo
+
+# local runtime files
+apps/api/uploads/
+.cache/
+
+# environment files
+.env
+.env.local
