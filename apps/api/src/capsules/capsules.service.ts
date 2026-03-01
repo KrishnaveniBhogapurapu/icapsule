@@ -3,10 +3,11 @@ import {
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { DatabaseService } from '../database/database.service.js';
@@ -33,8 +34,18 @@ type PublishedCapsuleRowWithMeta = CapsuleRowWithMeta & {
   authorName: string;
 };
 
+type VideoCoverCandidateRow = {
+  capsuleId: string;
+  type: string;
+  thumbnailUrl: string | null;
+  videoId: string | null;
+  sourceUrl: string | null;
+  createdAt: Date;
+};
+
 @Injectable()
 export class CapsulesService {
+  private readonly logger = new Logger(CapsulesService.name);
   private readonly maxTags = 8;
   private readonly maxTagLength = 24;
   private readonly maxCoverUploadBytes = 10 * 1024 * 1024;
@@ -46,6 +57,7 @@ export class CapsulesService {
   ) {}
 
   async create(userId: string, input: CreateCapsuleDto) {
+    this.logger.log(`create_capsule_attempt userId=${userId}`);
     const sanitizedTags = this.sanitizeTags(input.tags);
 
     const [capsule] = await this.database.db
@@ -60,8 +72,11 @@ export class CapsulesService {
       })
       .returning();
     if (!capsule) {
+      this.logger.error(`create_capsule_failed userId=${userId}`);
       throw new InternalServerErrorException('Failed to create capsule');
     }
+
+    this.logger.log(`create_capsule_success userId=${userId} capsuleId=${capsule.id}`);
 
     return this.toCapsuleSummary({
       ...capsule,
@@ -71,6 +86,7 @@ export class CapsulesService {
   }
 
   async listMine(userId: string) {
+    this.logger.log(`list_mine_capsules userId=${userId}`);
     const rows = await this.database.db
       .select({
         id: capsules.id,
@@ -91,10 +107,12 @@ export class CapsulesService {
       .groupBy(capsules.id)
       .orderBy(desc(capsules.createdAt));
 
-    return rows.map((row) => this.toCapsuleSummary(row));
+    const rowsWithFallbackCover = await this.applyFallbackCoverImage(rows);
+    return rowsWithFallbackCover.map((row) => this.toCapsuleSummary(row));
   }
 
   async listPublished() {
+    this.logger.log('list_published_capsules');
     const rows = await this.database.db
       .select({
         id: capsules.id,
@@ -117,10 +135,12 @@ export class CapsulesService {
       .groupBy(capsules.id, users.name)
       .orderBy(desc(capsules.createdAt));
 
-    return rows.map((row) => this.toPublishedCapsuleSummary(row));
+    const rowsWithFallbackCover = await this.applyFallbackCoverImage(rows);
+    return rowsWithFallbackCover.map((row) => this.toPublishedCapsuleSummary(row));
   }
 
   async getPublishedById(capsuleId: string) {
+    this.logger.log(`get_published_capsule capsuleId=${capsuleId}`);
     const [capsule] = await this.database.db
       .select({
         id: capsules.id,
@@ -144,6 +164,7 @@ export class CapsulesService {
       .limit(1);
 
     if (!capsule) {
+      this.logger.warn(`published_capsule_not_found capsuleId=${capsuleId}`);
       throw new NotFoundException('Published capsule not found');
     }
 
@@ -160,8 +181,10 @@ export class CapsulesService {
       .where(eq(items.capsuleId, capsule.id))
       .orderBy(desc(items.createdAt));
 
+    const [capsuleWithFallbackCover] = await this.applyFallbackCoverImage([capsule]);
+
     return {
-      capsule: this.toPublishedCapsuleSummary(capsule),
+      capsule: this.toPublishedCapsuleSummary(capsuleWithFallbackCover ?? capsule),
       items: capsuleItems,
     };
   }
@@ -181,8 +204,10 @@ export class CapsulesService {
         .limit(1);
 
       if (exists) {
+        this.logger.warn(`ownership_forbidden userId=${userId} capsuleId=${capsuleId}`);
         throw new ForbiddenException('Not allowed to access this capsule');
       }
+      this.logger.warn(`ownership_not_found userId=${userId} capsuleId=${capsuleId}`);
       throw new NotFoundException('Capsule not found');
     }
 
@@ -190,6 +215,7 @@ export class CapsulesService {
   }
 
   async update(capsuleId: string, userId: string, input: UpdateCapsuleDto) {
+    this.logger.log(`update_capsule_attempt userId=${userId} capsuleId=${capsuleId}`);
     await this.ensureOwnership(capsuleId, userId);
 
     const patch: {
@@ -212,8 +238,11 @@ export class CapsulesService {
       .where(and(eq(capsules.id, capsuleId), eq(capsules.userId, userId)))
       .returning();
     if (!updated) {
+      this.logger.error(`update_capsule_failed userId=${userId} capsuleId=${capsuleId}`);
       throw new InternalServerErrorException('Failed to update capsule');
     }
+
+    this.logger.log(`update_capsule_success userId=${userId} capsuleId=${capsuleId}`);
 
     return this.toCapsuleSummary({
       ...updated,
@@ -223,14 +252,17 @@ export class CapsulesService {
   }
 
   async remove(capsuleId: string, userId: string) {
+    this.logger.log(`remove_capsule_attempt userId=${userId} capsuleId=${capsuleId}`);
     await this.ensureOwnership(capsuleId, userId);
     await this.database.db
       .delete(capsules)
       .where(and(eq(capsules.id, capsuleId), eq(capsules.userId, userId)));
+    this.logger.log(`remove_capsule_success userId=${userId} capsuleId=${capsuleId}`);
     return { ok: true };
   }
 
   async createCoverUploadUrl(userId: string, capsuleId: string, input: CreateCoverUploadUrlDto) {
+    this.logger.log(`create_cover_upload_url_attempt userId=${userId} capsuleId=${capsuleId}`);
     await this.ensureOwnership(capsuleId, userId);
     this.validateCoverUploadInput(input);
 
@@ -247,6 +279,7 @@ export class CapsulesService {
     const uploadUrl = await getSignedUrl(this.getS3Client(region, endpoint), putCommand, {
       expiresIn: this.coverUploadExpirySeconds,
     });
+    this.logger.log(`create_cover_upload_url_success userId=${userId} capsuleId=${capsuleId}`);
 
     return {
       uploadUrl,
@@ -262,10 +295,12 @@ export class CapsulesService {
 
   private validateCoverUploadInput(input: CreateCoverUploadUrlDto) {
     if (input.fileSize > this.maxCoverUploadBytes) {
+      this.logger.warn(`cover_upload_too_large fileSize=${input.fileSize}`);
       throw new BadRequestException('Cover image exceeds maximum allowed size');
     }
 
     if (!input.contentType.toLowerCase().startsWith('image/')) {
+      this.logger.warn(`cover_upload_invalid_mime contentType=${input.contentType}`);
       throw new BadRequestException('Unsupported cover image content type');
     }
   }
@@ -298,6 +333,7 @@ export class CapsulesService {
     const endpoint = endpointRaw?.replace(/\/+$/, '');
 
     if (!bucket || !region) {
+      this.logger.error('storage_config_missing_for_capsule_cover');
       throw new InternalServerErrorException('Storage is not configured');
     }
 
@@ -357,6 +393,124 @@ export class CapsulesService {
     } catch {
       return [];
     }
+  }
+
+  private async applyFallbackCoverImage<T extends CapsuleRowWithMeta>(rows: T[]) {
+    const capsuleIdsMissingCover = rows
+      .filter((row) => row.coverImageUrl.trim().length === 0)
+      .map((row) => row.id);
+
+    if (capsuleIdsMissingCover.length === 0) {
+      return rows;
+    }
+
+    const videoCandidates = await this.database.db
+      .select({
+        capsuleId: items.capsuleId,
+        type: items.type,
+        thumbnailUrl: items.thumbnailUrl,
+        videoId: items.videoId,
+        sourceUrl: items.sourceUrl,
+        createdAt: items.createdAt,
+      })
+      .from(items)
+      .where(inArray(items.capsuleId, capsuleIdsMissingCover))
+      .orderBy(asc(items.createdAt));
+
+    const firstVideoCoverByCapsule = this.buildFirstVideoCoverMap(videoCandidates);
+
+    return rows.map((row) => {
+      if (row.coverImageUrl.trim().length > 0) {
+        return row;
+      }
+
+      const fallbackCoverImageUrl = firstVideoCoverByCapsule.get(row.id) ?? '';
+      return {
+        ...row,
+        coverImageUrl: fallbackCoverImageUrl,
+      };
+    });
+  }
+
+  private buildFirstVideoCoverMap(candidates: VideoCoverCandidateRow[]) {
+    const map = new Map<string, string>();
+
+    for (const candidate of candidates) {
+      if (map.has(candidate.capsuleId)) {
+        continue;
+      }
+
+      const resolved = this.resolveYoutubeThumbnail(
+        candidate.type,
+        candidate.thumbnailUrl,
+        candidate.videoId,
+        candidate.sourceUrl,
+      );
+      if (!resolved) {
+        continue;
+      }
+
+      map.set(candidate.capsuleId, resolved);
+    }
+
+    return map;
+  }
+
+  private resolveYoutubeThumbnail(
+    itemType: string,
+    thumbnailUrl: string | null,
+    videoId: string | null,
+    sourceUrl: string | null,
+  ) {
+    const parsedVideoIdFromUrl = this.extractYoutubeVideoId(sourceUrl);
+    const sourceLooksLikeYoutube = parsedVideoIdFromUrl.length > 0;
+    const typeLooksLikeYoutube = itemType === 'youtube';
+    const hasVideoSignal = typeLooksLikeYoutube || sourceLooksLikeYoutube || (videoId?.trim().length ?? 0) > 0;
+    if (!hasVideoSignal) {
+      return '';
+    }
+
+    const directThumbnail = thumbnailUrl?.trim() ?? '';
+    if (directThumbnail.length > 0) {
+      return directThumbnail;
+    }
+
+    const directVideoId = videoId?.trim() ?? '';
+    if (directVideoId.length > 0) {
+      return `https://img.youtube.com/vi/${directVideoId}/hqdefault.jpg`;
+    }
+
+    if (!parsedVideoIdFromUrl) {
+      return '';
+    }
+
+    return `https://img.youtube.com/vi/${parsedVideoIdFromUrl}/hqdefault.jpg`;
+  }
+
+  private extractYoutubeVideoId(sourceUrl: string | null) {
+    if (!sourceUrl) return '';
+
+    try {
+      const parsed = new URL(sourceUrl);
+      const hostname = parsed.hostname.toLowerCase();
+
+      if (hostname.includes('youtu.be')) {
+        return parsed.pathname.split('/').filter(Boolean)[0]?.trim() ?? '';
+      }
+
+      if (hostname.includes('youtube.com')) {
+        const watchId = parsed.searchParams.get('v')?.trim();
+        if (watchId) return watchId;
+
+        if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/')) {
+          return parsed.pathname.split('/').filter(Boolean)[1]?.trim() ?? '';
+        }
+      }
+    } catch {
+      return '';
+    }
+
+    return '';
   }
 
   private toCapsuleSummary(row: CapsuleRowWithMeta) {

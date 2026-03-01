@@ -7,6 +7,7 @@ Explore discovery hub for published capsules, video search, and web search with 
 - Host three isolated tabs: `Capsules` (default), `Videos`, and `Web`.
 - Keep tab controls styled as a dedicated navigation strip, visually separate from search/form controls.
 - Render published capsules grid from public capsule APIs and link to published capsule detail view.
+- Render resilient cover fallback visuals in published capsule cards when `coverImageUrl` is empty (resource/document placeholder state).
 - Keep `Videos` and `Web` search state independent so tab switching does not reset the other tab input/results.
 - Support contextual add-to-capsule actions from video/web results using source links only.
 - Render video card grid and open embedded playback modal on card click.

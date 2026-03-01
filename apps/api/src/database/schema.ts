@@ -49,9 +49,15 @@ export const items = pgTable('items', {
     .notNull()
     .references(() => capsules.id, { onDelete: 'cascade' }),
   type: itemTypeEnum('type').notNull(),
+  processingStatus: text('processing_status').notNull().default('pending'),
+  processingError: text('processing_error').notNull().default(''),
   sourceUrl: text('source_url'),
   videoId: text('video_id'),
   thumbnailUrl: text('thumbnail_url'),
+  transcriptText: text('transcript_text').notNull().default(''),
+  summaryText: text('summary_text').notNull().default(''),
+  highlightsJson: text('highlights_json').notNull().default('[]'),
+  keywordsJson: text('keywords_json').notNull().default('[]'),
   filePath: text('file_path'),
   fileName: text('file_name'),
   fileMimeType: text('file_mime_type'),
@@ -59,6 +65,10 @@ export const items = pgTable('items', {
   title: text('title').notNull(),
   description: text('description').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
 });
 
 export const progress = pgTable('progress', {

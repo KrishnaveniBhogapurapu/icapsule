@@ -17,19 +17,49 @@ import {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-    credentials: 'include',
-    cache: 'no-store',
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+      credentials: 'include',
+      cache: 'no-store',
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown network error';
+    throw new Error(`Cannot reach API at ${API_BASE}${path}. ${message}`);
+  }
 
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || `Request failed: ${response.status}`);
+    const requestIdHeader = response.headers.get('x-request-id')?.trim();
+    const rawBody = await response.text();
+
+    let message = rawBody || `Request failed: ${response.status}`;
+    let requestIdFromBody = '';
+
+    if (rawBody) {
+      try {
+        const parsed = JSON.parse(rawBody) as { message?: string | string[]; requestId?: string };
+        if (Array.isArray(parsed.message)) {
+          message = parsed.message.join('; ');
+        } else if (typeof parsed.message === 'string' && parsed.message.trim()) {
+          message = parsed.message;
+        }
+
+        if (typeof parsed.requestId === 'string') {
+          requestIdFromBody = parsed.requestId.trim();
+        }
+      } catch {
+        // Keep raw text response as message.
+      }
+    }
+
+    const requestId = requestIdHeader || requestIdFromBody;
+    const requestIdSuffix = requestId ? ` requestId=${requestId}` : '';
+    throw new Error(`Request failed: status=${response.status} path=${path}${requestIdSuffix} message=${message}`);
   }
 
   return response.json() as Promise<T>;
@@ -77,6 +107,11 @@ export const api = {
     }),
   chat: (capsuleId: string, message: string) =>
     request<{ answer: string; citations: Array<{ id: string; score: number }> }>(`/chat/capsules/${capsuleId}`, {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    }),
+  chatItem: (itemId: string, message: string) =>
+    request<{ answer: string; citations: Array<{ id: string; score: number }> }>(`/chat/items/${itemId}`, {
       method: 'POST',
       body: JSON.stringify({ message }),
     }),

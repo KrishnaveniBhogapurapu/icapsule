@@ -1,25 +1,862 @@
 {
-  "mode": "video",
-  "query": "sample youtube query",
-  "results": [
+  "kind": "youtube#searchListResponse",
+  "etag": "PDB4zepdsMFzahQ4QR9UwVl1EZ8",
+  "nextPageToken": "CAoQAA",
+  "regionCode": "IN",
+  "pageInfo": {
+    "totalResults": 1000000,
+    "resultsPerPage": 25
+  },
+  "items": [
     {
-      "videoId": "dQw4w9WgXcQ",
-      "title": "Sample Video Result 1",
-      "channel": "Sample Channel",
-      "thumbnailUrl": "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
-      "embedUrl": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-      "watchUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-      "publishedAt": "2020-01-01T00:00:00Z"
+      "kind": "youtube#searchResult",
+      "etag": "7JA5HtOrPsiav1mhRSXftxrVgKQ",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "F2FmTdLtb_4"
+      },
+      "snippet": {
+        "publishedAt": "2024-07-25T13:36:47Z",
+        "channelId": "UC8butISFwT-Wl7EV0hUK0BQ",
+        "title": "System Design Concepts Course and Interview Prep",
+        "description": "This complete system design tutorial covers scalability, reliability, data handling, and high-level architecture with clear ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/F2FmTdLtb_4/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/F2FmTdLtb_4/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/F2FmTdLtb_4/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "freeCodeCamp.org",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-07-25T13:36:47Z"
+      }
     },
     {
-      "videoId": "9bZkp7q19f0",
-      "title": "Sample Video Result 2",
-      "channel": "Sample Channel 2",
-      "thumbnailUrl": "https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg",
-      "embedUrl": "https://www.youtube.com/embed/9bZkp7q19f0",
-      "watchUrl": "https://www.youtube.com/watch?v=9bZkp7q19f0",
-      "publishedAt": "2021-06-15T12:00:00Z"
+      "kind": "youtube#searchResult",
+      "etag": "U-WJ7UGW-eJRjAEMMA-CoAcivTc",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "m8Icp_Cid5o"
+      },
+      "snippet": {
+        "publishedAt": "2023-01-12T15:35:39Z",
+        "channelId": "UC8butISFwT-Wl7EV0hUK0BQ",
+        "title": "System Design for Beginners Course",
+        "description": "This course is a detailed introduction to system design for software developers and engineers. Building large-scale distributed ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/m8Icp_Cid5o/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/m8Icp_Cid5o/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/m8Icp_Cid5o/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "freeCodeCamp.org",
+        "liveBroadcastContent": "none",
+        "publishTime": "2023-01-12T15:35:39Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "DNuXzckjPHGQ5DTp9ejJiJ96GQg",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "tIvCjH2ETzo"
+      },
+      "snippet": {
+        "publishedAt": "2025-01-16T03:08:58Z",
+        "channelId": "UC3kf-QFT6FZzDk9JsPg8Svg",
+        "title": "SQL vs NoSQL is the WRONG Question (System Design Tips)",
+        "description": "Stop asking \"SQL or NoSQL?\" in your system design interviews! Learn the three crucial factors you should focus on instead: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/tIvCjH2ETzo/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/tIvCjH2ETzo/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/tIvCjH2ETzo/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Hello Interview - SWE Interview Preparation",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-01-16T03:08:58Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "3Pse-JFw1vOfkqi5vENWPhDWnAk",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "twVOkLR7Q18"
+      },
+      "snippet": {
+        "publishedAt": "2024-06-19T09:17:10Z",
+        "channelId": "UC0RhatS1pyxInC00YKjjBqQ",
+        "title": "What is System Design? 🤔 | Learn about it from an Example | #geeksforgeeks #systemdesign",
+        "description": "What is System Design? | Learn about it from an Example | #geeksforgeeks #systemdesign ---------------------- Tags: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/twVOkLR7Q18/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/twVOkLR7Q18/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/twVOkLR7Q18/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "GeeksforGeeks",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-06-19T09:17:10Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "RbQz2Yyi27LTQ19LCDP6CxhJZLM",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "quLrc3PbuIw"
+      },
+      "snippet": {
+        "publishedAt": "2018-08-31T13:00:55Z",
+        "channelId": "UCRPMAqdtSgd0Ipeef7iFsKw",
+        "title": "What is System Design and how is it useful?",
+        "description": "This is an introduction to System Design, where we talk about building large scale systems like Google, Facebook, Amazon and ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/quLrc3PbuIw/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/quLrc3PbuIw/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/quLrc3PbuIw/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Gaurav Sen",
+        "liveBroadcastContent": "none",
+        "publishTime": "2018-08-31T13:00:55Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "41o6LnshhgmHozjz3AlFizVyMSM",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "i53Gi_K3o7I"
+      },
+      "snippet": {
+        "publishedAt": "2023-03-11T15:31:00Z",
+        "channelId": "UC_mYaQAE6-71rjSN6CeCA-g",
+        "title": "20 System Design Concepts Explained in 10 Minutes",
+        "description": "https://neetcode.io/ - A better way to prepare for coding interviews! A brief overview of 20 system design concepts for system ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/i53Gi_K3o7I/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/i53Gi_K3o7I/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/i53Gi_K3o7I/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "NeetCode",
+        "liveBroadcastContent": "none",
+        "publishTime": "2023-03-11T15:31:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "uYj9-KNLT94zh6dtSVin6eznUx0",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "lFeYU31TnQ8"
+      },
+      "snippet": {
+        "publishedAt": "2025-05-17T14:30:26Z",
+        "channelId": "UCf9T51_FmMlfhiGpoes0yFA",
+        "title": "System Design for Beginners",
+        "description": "Hey everyone, In this video, we are going to discuss System Design for Beginners and all components of a scalable system ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/lFeYU31TnQ8/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/lFeYU31TnQ8/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/lFeYU31TnQ8/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Piyush Garg",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-05-17T14:30:26Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "7b7K3sLRmOwJe0Y0XFNmnU_DDqA",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "sP6UbT7eb24"
+      },
+      "snippet": {
+        "publishedAt": "2024-04-23T18:20:24Z",
+        "channelId": "UCWI-ohtRu8eEeDj93hmUsUQ",
+        "title": "How to Learn System Design 👩‍💻 #developer #softwaredevelopper #code #programming #opensource",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/sP6UbT7eb24/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/sP6UbT7eb24/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/sP6UbT7eb24/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Coding with Lewis",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-04-23T18:20:24Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "5oqUb1jLBjzWRHSa4rinhli2jFA",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "BTjxUS_PylA"
+      },
+      "snippet": {
+        "publishedAt": "2024-12-20T16:30:05Z",
+        "channelId": "UCZgt6AzoyjslHTC9dz0UoTw",
+        "title": "8 Most Important System Design Concepts You Should Know",
+        "description": "Get a Free System Design PDF with 158 pages by subscribing to our weekly newsletter: https://bit.ly/bbg-social Animation tools: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/BTjxUS_PylA/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/BTjxUS_PylA/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/BTjxUS_PylA/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "ByteByteGo",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-12-20T16:30:05Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "TEFQCwevtZm-7vadmE--qIcCF9U",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "s9Qh9fWeOAk"
+      },
+      "snippet": {
+        "publishedAt": "2025-03-25T03:49:52Z",
+        "channelId": "UCUicT5osQLEL11TimsC8I1g",
+        "title": "System Design was HARD until I Learned these 30 Concepts",
+        "description": "My System Design Course: https://algomaster.io/learn/system-design/course-introduction ▻ My LLD interview course: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/s9Qh9fWeOAk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/s9Qh9fWeOAk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/s9Qh9fWeOAk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Ashish Pratap Singh",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-03-25T03:49:52Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "gbcUPBOEsEHLTx_72TViX4z0Hlk",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "K2Sd8JCT-kU"
+      },
+      "snippet": {
+        "publishedAt": "2024-12-08T10:08:00Z",
+        "channelId": "UCa6HiFCukSxElDy2_sfFhbg",
+        "title": "Rate Limiter System Design in Under 60 Seconds #techprep #programming #systemdesign",
+        "description": "Preparing for a technical interview? Checkout https://techprep.app/yt.",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/K2Sd8JCT-kU/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/K2Sd8JCT-kU/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/K2Sd8JCT-kU/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "TechPrep",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-12-08T10:08:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "AqWONYvixaWoBg2fBDsZ4ygN23g",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "jPKTo1iGQiE"
+      },
+      "snippet": {
+        "publishedAt": "2022-12-06T16:47:00Z",
+        "channelId": "UC_mYaQAE6-71rjSN6CeCA-g",
+        "title": "Design Youtube - System Design Interview",
+        "description": "https://neetcode.io/ - Get lifetime access to every course I ever create! Lets design the high-level architecture of youtube - similar to ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/jPKTo1iGQiE/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/jPKTo1iGQiE/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/jPKTo1iGQiE/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "NeetCode",
+        "liveBroadcastContent": "none",
+        "publishTime": "2022-12-06T16:47:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "uocWigFR6DCkkcBKM60LWy0cRgY",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "xMlsVPH_SWA"
+      },
+      "snippet": {
+        "publishedAt": "2024-10-14T07:47:00Z",
+        "channelId": "UCa6HiFCukSxElDy2_sfFhbg",
+        "title": "Uber | System Design in 60 Seconds #systemdesigninterview #uber #ridesharing",
+        "description": "This is short overview of a solution to the Uber (ride sharing) system design interview question. Preparing for a technical interview ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/xMlsVPH_SWA/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/xMlsVPH_SWA/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/xMlsVPH_SWA/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "TechPrep",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-10-14T07:47:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "H8uvotZ3X7hmuuENgYVg1ZKa9Q4",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "1nENigGr-a0"
+      },
+      "snippet": {
+        "publishedAt": "2025-04-22T15:30:00Z",
+        "channelId": "UCZgt6AzoyjslHTC9dz0UoTw",
+        "title": "System Design Was HARD - Until You Knew the Trade-Offs",
+        "description": "Get a Free System Design PDF with 158 pages by subscribing to our weekly newsletter: https://bit.ly/bbg-social Animation tools: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/1nENigGr-a0/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/1nENigGr-a0/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/1nENigGr-a0/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "ByteByteGo",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-04-22T15:30:00Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "gT78xefXU0kXAIsvEgSaiSCO0zs",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "V5M925ZQEJU"
+      },
+      "snippet": {
+        "publishedAt": "2025-01-01T15:20:11Z",
+        "channelId": "UCCktnahuRFYIBtNnKT5IYyg",
+        "title": "System Design Interview Questions 2025 | System Design Interview Questions &amp; Answers | Intellipaat",
+        "description": "Master the Top 30 System Design Interview Questions & Answers and ace your interview! Check it out here: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/V5M925ZQEJU/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/V5M925ZQEJU/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/V5M925ZQEJU/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Intellipaat",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-01-01T15:20:11Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "UOeNpYYDNJh12p0ZnIxxKA2zcnY",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "l3X1t3kpmwY"
+      },
+      "snippet": {
+        "publishedAt": "2024-04-14T13:00:30Z",
+        "channelId": "UCUicT5osQLEL11TimsC8I1g",
+        "title": "How I Mastered System Design Interviews",
+        "description": "My System Design Github repository: https://github.com/ashishps1/awesome-system-design-resources My System Design course: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/l3X1t3kpmwY/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/l3X1t3kpmwY/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/l3X1t3kpmwY/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Ashish Pratap Singh",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-04-14T13:00:30Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "_ylNRjvz49V5maf4Opxc1S9hlD4",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "SqcXvc3ZmRU"
+      },
+      "snippet": {
+        "publishedAt": "2019-11-23T15:30:01Z",
+        "channelId": "UCRPMAqdtSgd0Ipeef7iFsKw",
+        "title": "System Design Primer ⭐️: How to start with distributed systems?",
+        "description": "Systems design is the use of computer engineering principles to build large scale distributed systems. It involves converting ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/SqcXvc3ZmRU/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/SqcXvc3ZmRU/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/SqcXvc3ZmRU/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Gaurav Sen",
+        "liveBroadcastContent": "none",
+        "publishTime": "2019-11-23T15:30:01Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "vLj9R51H1gIvNzqa4Q79B5u8-ZI",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "PVBjJQBHdlk"
+      },
+      "snippet": {
+        "publishedAt": "2024-05-26T02:30:13Z",
+        "channelId": "UCDJ2HAZ_hW-DMJj_U0zN38w",
+        "title": "10 Imp System Design Topics to prepare before Interview #systemdesign #softwareengineer",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/PVBjJQBHdlk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/PVBjJQBHdlk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/PVBjJQBHdlk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Concept && Coding - by Shrayansh",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-05-26T02:30:13Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "9CCmGV66SU9Ni7C2G3oWF650cCo",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "L9TfZdODuFQ"
+      },
+      "snippet": {
+        "publishedAt": "2023-05-15T17:18:06Z",
+        "channelId": "UCjm_qVkCPjOVDz9BWjNqO9A",
+        "title": "How to Answer System Design Interview Questions (Complete Guide)",
+        "description": "Make sure you're interview-ready with Exponent's system design interview prep course: https://bit.ly/3M6qTj1 Read our complete ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/L9TfZdODuFQ/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/L9TfZdODuFQ/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/L9TfZdODuFQ/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Exponent",
+        "liveBroadcastContent": "none",
+        "publishTime": "2023-05-15T17:18:06Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "p4yAvDxz9NaBGWpaRQgx9Po7sek",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "tIgNvmRO3e0"
+      },
+      "snippet": {
+        "publishedAt": "2024-02-13T16:00:40Z",
+        "channelId": "UC__zoQSleSVci-tlhkCYaEg",
+        "title": "System Design Interview Concepts [FULL TUTORIAL]",
+        "description": "Become a Remote Senior Software Engineer with a Job Guarantee: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/tIgNvmRO3e0/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/tIgNvmRO3e0/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/tIgNvmRO3e0/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Hayk Simonyan",
+        "liveBroadcastContent": "none",
+        "publishTime": "2024-02-13T16:00:40Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "3lA19acpcJDc-ZvvNmuf9ESoMEY",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "o5n85GRKuzk"
+      },
+      "snippet": {
+        "publishedAt": "2022-11-20T18:45:01Z",
+        "channelId": "UC_mYaQAE6-71rjSN6CeCA-g",
+        "title": "Design Twitter - System Design Interview",
+        "description": "https://neetcode.io/ - Get lifetime access to every course I ever create! Discord: https://discord.gg/ddjKRXPqtk Twitter: ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/o5n85GRKuzk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/o5n85GRKuzk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/o5n85GRKuzk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "NeetCode",
+        "liveBroadcastContent": "none",
+        "publishTime": "2022-11-20T18:45:01Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "xOHyja2N97aK7lCCLr2tVASdFQ8",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "IUrQ5_g3XKs"
+      },
+      "snippet": {
+        "publishedAt": "2025-03-09T16:00:30Z",
+        "channelId": "UC3kf-QFT6FZzDk9JsPg8Svg",
+        "title": "System Design Interview: Design YouTube w/ a Ex-Meta Staff Engineer",
+        "description": "00:00 - Intro 01:37 - The Approach 3:37 - Requirements 8:05 - API & Core Entities 11:41 - High Level Design 20:16- Deep Dives ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/IUrQ5_g3XKs/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/IUrQ5_g3XKs/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/IUrQ5_g3XKs/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Hello Interview - SWE Interview Preparation",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-03-09T16:00:30Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "R-X0gGW4-aB-x_DHmZJJEsj9M7o",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "i7twT3x5yv8"
+      },
+      "snippet": {
+        "publishedAt": "2023-02-09T16:30:05Z",
+        "channelId": "UCZgt6AzoyjslHTC9dz0UoTw",
+        "title": "System Design Interview: A Step-By-Step Guide",
+        "description": "Learn something new every week by subscribing to our newsletter: https://bit.ly/3tfAlYD Checkout our bestselling System Design ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/i7twT3x5yv8/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/i7twT3x5yv8/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/i7twT3x5yv8/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "ByteByteGo",
+        "liveBroadcastContent": "none",
+        "publishTime": "2023-02-09T16:30:05Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "dNj_5WV6PIKngFul4vXcN78EKAQ",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "vvhC64hQZMk"
+      },
+      "snippet": {
+        "publishedAt": "2019-01-22T15:22:30Z",
+        "channelId": "UCRPMAqdtSgd0Ipeef7iFsKw",
+        "title": "WHATSAPP System Design: Chat Messaging Systems for Interviews",
+        "description": "The Whatsapp system architecture is a common system design interview question. This interview question asks us to select a set ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/vvhC64hQZMk/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/vvhC64hQZMk/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/vvhC64hQZMk/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "Gaurav Sen",
+        "liveBroadcastContent": "none",
+        "publishTime": "2019-01-22T15:22:30Z"
+      }
+    },
+    {
+      "kind": "youtube#searchResult",
+      "etag": "uJgdSytcq91SLTAWz6nEBJVqyJU",
+      "id": {
+        "kind": "youtube#video",
+        "videoId": "Qd9tJ3H_hPE"
+      },
+      "snippet": {
+        "publishedAt": "2025-06-25T15:45:02Z",
+        "channelId": "UCZgt6AzoyjslHTC9dz0UoTw",
+        "title": "7 System Design Concepts Explained in 10 Minutes",
+        "description": "Checkout our bestselling System Design Interview books: Volume 1: https://amzn.to/3Ou7gkd Volume 2: https://amzn.to/3HqGozy ...",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/Qd9tJ3H_hPE/default.jpg",
+            "width": 120,
+            "height": 90
+          },
+          "medium": {
+            "url": "https://i.ytimg.com/vi/Qd9tJ3H_hPE/mqdefault.jpg",
+            "width": 320,
+            "height": 180
+          },
+          "high": {
+            "url": "https://i.ytimg.com/vi/Qd9tJ3H_hPE/hqdefault.jpg",
+            "width": 480,
+            "height": 360
+          }
+        },
+        "channelTitle": "ByteByteGo",
+        "liveBroadcastContent": "none",
+        "publishTime": "2025-06-25T15:45:02Z"
+      }
     }
-  ],
-  "nextPageToken": "mock-next-page-token"
+  ]
 }

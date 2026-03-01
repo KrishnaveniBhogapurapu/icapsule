@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { AddContentModal } from '../../../components/add-content-modal';
 import { AppShell } from '../../../components/app-shell';
 import { api } from '../../../lib/api';
@@ -11,32 +11,68 @@ import { CapsuleItem } from '../../../lib/types';
 const guessMimeType = (fileName: string) => {
   const lowered = fileName.toLowerCase();
   if (lowered.endsWith('.pdf')) return 'application/pdf';
-  if (lowered.endsWith('.doc')) return 'application/msword';
-  if (lowered.endsWith('.docx')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   if (lowered.endsWith('.txt')) return 'text/plain';
+  if (lowered.endsWith('.md') || lowered.endsWith('.markdown')) return 'text/markdown';
+  if (lowered.endsWith('.csv')) return 'text/csv';
   return 'application/octet-stream';
 };
 
-const toEmbedUrl = (sourceUrl?: string | null) => {
-  if (!sourceUrl) return '';
+const supportedDocumentTypes = new Set<string>([
+  'application/pdf',
+  'text/plain',
+  'text/markdown',
+  'text/csv',
+]);
+
+const mimeAliasMap: Record<string, string> = {
+  'text/x-markdown': 'text/markdown',
+  'text/x-csv': 'text/csv',
+  'application/csv': 'text/csv',
+  'application/vnd.ms-excel': 'text/csv',
+};
+
+const resolveDocumentMimeType = (file: File) => {
+  const raw = file.type.toLowerCase().trim();
+  const canonicalRaw = mimeAliasMap[raw] ?? raw;
+  if (supportedDocumentTypes.has(canonicalRaw)) {
+    return canonicalRaw;
+  }
+
+  const guessed = guessMimeType(file.name);
+  const canonicalGuessed = mimeAliasMap[guessed] ?? guessed;
+  if (supportedDocumentTypes.has(canonicalGuessed)) {
+    return canonicalGuessed;
+  }
+
+  return '';
+};
+
+const getRelativeFilePath = (file: File) => {
+  const relative = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
+  return relative?.trim() || file.name;
+};
+
+const resolveYoutubeVideoId = (item: CapsuleItem) => {
+  if (item.videoId?.trim()) return item.videoId.trim();
+  if (!item.sourceUrl) return '';
 
   try {
-    const parsed = new URL(sourceUrl);
+    const parsed = new URL(item.sourceUrl);
     if (parsed.hostname.includes('youtu.be')) {
-      const id = parsed.pathname.replace('/', '');
-      return id ? `https://www.youtube.com/embed/${id}` : '';
+      return parsed.pathname.split('/').filter(Boolean)[0]?.trim() ?? '';
     }
-
     if (parsed.hostname.includes('youtube.com')) {
-      if (parsed.pathname.startsWith('/embed/')) return sourceUrl;
-      const id = parsed.searchParams.get('v');
-      return id ? `https://www.youtube.com/embed/${id}` : '';
+      const queryId = parsed.searchParams.get('v')?.trim();
+      if (queryId) return queryId;
+      if (parsed.pathname.startsWith('/embed/') || parsed.pathname.startsWith('/shorts/')) {
+        return parsed.pathname.split('/').filter(Boolean)[1]?.trim() ?? '';
+      }
     }
-
-    return '';
   } catch {
     return '';
   }
+
+  return '';
 };
 
 const toDomain = (url?: string | null) => {
@@ -48,8 +84,48 @@ const toDomain = (url?: string | null) => {
   }
 };
 
+type ItemStatus = NonNullable<CapsuleItem['processingStatus']>;
+
+const statusLabelMap: Record<ItemStatus, string> = {
+  pending: 'Queued',
+  processing: 'Processing',
+  ready: 'Ready',
+  failed_invalid_video: 'Invalid Video',
+  failed_no_transcript: 'No Transcript',
+  failed_transcript_too_short: 'Transcript Too Short',
+  failed_embedding: 'Embeddings Failed',
+  failed_processing: 'Processing Failed',
+};
+
+const statusClassMap: Record<ItemStatus, string> = {
+  pending: 'border-slate-700 text-slate-300',
+  processing: 'border-amber-500/30 text-amber-200',
+  ready: 'border-emerald-500/30 text-emerald-200',
+  failed_invalid_video: 'border-rose-500/30 text-rose-200',
+  failed_no_transcript: 'border-rose-500/30 text-rose-200',
+  failed_transcript_too_short: 'border-rose-500/30 text-rose-200',
+  failed_embedding: 'border-rose-500/30 text-rose-200',
+  failed_processing: 'border-rose-500/30 text-rose-200',
+};
+
+const resolveItemStatus = (item: CapsuleItem): ItemStatus => {
+  const next = item.processingStatus;
+  if (next && next in statusLabelMap) {
+    return next as ItemStatus;
+  }
+  return 'pending';
+};
+
+const getYoutubeThumbnail = (item: CapsuleItem) => {
+  if (item.thumbnailUrl?.trim()) return item.thumbnailUrl.trim();
+  const videoId = resolveYoutubeVideoId(item);
+  if (!videoId) return '';
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+};
+
 export default function CapsulePage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const capsuleId = params.id;
 
   const [items, setItems] = useState<CapsuleItem[]>([]);
@@ -58,9 +134,6 @@ export default function CapsulePage() {
   const [saveMessage, setSaveMessage] = useState<string>('');
   const [addContentOpen, setAddContentOpen] = useState(false);
   const [addContentLoading, setAddContentLoading] = useState(false);
-  const [chatInput, setChatInput] = useState('');
-  const [chatAnswer, setChatAnswer] = useState('');
-  const [chatLoading, setChatLoading] = useState(false);
 
   const refresh = async () => {
     if (!capsuleId) return;
@@ -114,7 +187,7 @@ export default function CapsulePage() {
       });
       await refresh();
       setAddContentOpen(false);
-      setSaveMessage('Video added to capsule.');
+      setSaveMessage('Video added. Processing started in background.');
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : 'Failed to add video');
     } finally {
@@ -136,7 +209,7 @@ export default function CapsulePage() {
       });
       await refresh();
       setAddContentOpen(false);
-      setSaveMessage('Web link added to capsule.');
+      setSaveMessage('Web link added. Processing started in background.');
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : 'Failed to add web link');
     } finally {
@@ -144,47 +217,74 @@ export default function CapsulePage() {
     }
   };
 
-  const addDocument = async (input: { title: string; description?: string; file: File }) => {
+  const addDocument = async (input: { files: File[]; description?: string }) => {
     if (!capsuleId) return;
 
     setAddContentLoading(true);
     try {
       setError(null);
-      const contentType = input.file.type || guessMimeType(input.file.name);
-      const upload = await api.createItemUploadUrl({
-        capsuleId,
-        fileName: input.file.name,
-        contentType,
-        fileSize: input.file.size,
-      });
+      let uploaded = 0;
+      let skipped = 0;
+      const failed: string[] = [];
+      const uploadedNames: string[] = [];
 
-      const uploadResponse = await fetch(upload.uploadUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': contentType,
-        },
-        body: input.file,
-      });
+      for (const file of input.files) {
+        const displayPath = getRelativeFilePath(file);
+        const contentType = resolveDocumentMimeType(file);
+        if (!contentType) {
+          skipped += 1;
+          continue;
+        }
 
-      if (!uploadResponse.ok) {
-        throw new Error(`Failed to upload document: ${uploadResponse.status}`);
+        try {
+          const upload = await api.createItemUploadUrl({
+            capsuleId,
+            fileName: file.name,
+            contentType,
+            fileSize: file.size,
+          });
+
+          const uploadResponse = await fetch(upload.uploadUrl, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': contentType,
+            },
+            body: file,
+          });
+
+          if (!uploadResponse.ok) {
+            throw new Error(`Upload failed (${uploadResponse.status})`);
+          }
+
+          await api.createItem({
+            capsuleId,
+            type: 'document',
+            title: displayPath,
+            description: input.description,
+            sourceUrl: upload.fileUrl,
+            filePath: upload.filePath,
+            fileName: file.name,
+            fileMimeType: contentType,
+            fileSize: file.size,
+          });
+
+          uploaded += 1;
+          uploadedNames.push(displayPath);
+        } catch (fileError) {
+          const message = fileError instanceof Error ? fileError.message : 'Unknown error';
+          failed.push(`${displayPath}: ${message}`);
+        }
       }
-
-      await api.createItem({
-        capsuleId,
-        type: 'document',
-        title: input.title,
-        description: input.description,
-        sourceUrl: upload.fileUrl,
-        filePath: upload.filePath,
-        fileName: input.file.name,
-        fileMimeType: contentType,
-        fileSize: input.file.size,
-      });
 
       await refresh();
       setAddContentOpen(false);
-      setSaveMessage('Document uploaded.');
+      if (failed.length > 0) {
+        setError(`Some files failed: ${failed.slice(0, 3).join(' | ')}${failed.length > 3 ? ' | ...' : ''}`);
+      }
+      const preview = uploadedNames.slice(0, 3).join(', ');
+      setSaveMessage(
+        `Queued ${uploaded} file(s) for processing.${preview ? ` ${preview}${uploadedNames.length > 3 ? ', ...' : ''}.` : ''}${skipped > 0 ? ` Skipped ${skipped} unsupported file(s).` : ''}`,
+      );
     } catch (nextError) {
       setError(nextError instanceof Error ? nextError.message : 'Failed to upload document');
     } finally {
@@ -192,28 +292,9 @@ export default function CapsulePage() {
     }
   };
 
-  const openDocument = async (item: CapsuleItem) => {
-    try {
-      const { downloadUrl } = await api.getItemDownloadUrl(item.id);
-      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
-    } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : 'Failed to open document');
-    }
-  };
-
-  const askChat = async () => {
-    if (!chatInput.trim() || !capsuleId) return;
-
-    setChatLoading(true);
-    try {
-      setError(null);
-      const response = await api.chat(capsuleId, chatInput);
-      setChatAnswer(response.answer);
-    } catch (nextError) {
-      setError(nextError instanceof Error ? nextError.message : 'Failed to fetch chat response');
-    } finally {
-      setChatLoading(false);
-    }
+  const openStudyView = (itemId: string) => {
+    if (!capsuleId) return;
+    router.push(`/capsules/${capsuleId}/study?item=${encodeURIComponent(itemId)}` as never);
   };
 
   return (
@@ -273,105 +354,103 @@ export default function CapsulePage() {
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {items.map((item) => (
-                <article
-                  key={item.id}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-slate-700 hover:shadow-[0_12px_25px_rgba(2,6,23,0.35)]"
-                >
-                  <button
-                    className="absolute right-2 top-2 rounded-lg border border-rose-500/40 bg-slate-950/70 px-2 py-1 text-xs text-rose-200 opacity-100 transition hover:bg-rose-500/10 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100"
-                    onClick={() => void removeItem(item.id)}
-                    type="button"
+              {items.map((item) => {
+                const itemStatus = resolveItemStatus(item);
+                const itemStatusClass = statusClassMap[itemStatus];
+
+                return (
+                  <article
+                    key={item.id}
+                    className="group relative overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/90 p-3 transition duration-200 hover:-translate-y-0.5 hover:border-slate-700 hover:shadow-[0_12px_25px_rgba(2,6,23,0.35)]"
                   >
-                    Remove
-                  </button>
+                    <button
+                      className="absolute right-2 top-2 rounded-lg border border-rose-500/40 bg-slate-950/70 px-2 py-1 text-xs text-rose-200 opacity-100 transition hover:bg-rose-500/10 sm:pointer-events-none sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:opacity-100"
+                      onClick={() => void removeItem(item.id)}
+                      type="button"
+                    >
+                      Remove
+                    </button>
 
-                  {item.type === 'youtube' ? (
-                    <>
-                      {toEmbedUrl(item.sourceUrl) ? (
-                        <iframe
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="aspect-video w-full rounded-xl border border-slate-800"
-                          referrerPolicy="strict-origin-when-cross-origin"
-                          src={toEmbedUrl(item.sourceUrl)}
-                          title={item.title}
-                        />
-                      ) : (
-                        <div className="aspect-video rounded-xl border border-slate-800 bg-slate-950/60" />
-                      )}
-                      <h3 className="mt-3 line-clamp-2 text-sm font-semibold">{item.title}</h3>
-                      {item.description ? <p className="mt-1 line-clamp-2 text-xs text-slate-400">{item.description}</p> : null}
-                    </>
-                  ) : null}
-
-                  {item.type === 'article' ? (
-                    <div className="space-y-2">
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">{toDomain(item.sourceUrl)}</p>
-                        <h3 className="mt-1 line-clamp-2 text-sm font-semibold">{item.title}</h3>
-                        <p className="mt-2 line-clamp-3 text-xs text-slate-400">{item.description || 'No summary provided.'}</p>
-                      </div>
-                      {item.sourceUrl ? (
-                        <a
-                          className="inline-flex rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:bg-slate-800"
-                          href={item.sourceUrl}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          Open Link
-                        </a>
-                      ) : null}
+                    <div className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] ${itemStatusClass}`}>
+                      {statusLabelMap[itemStatus]}
                     </div>
-                  ) : null}
 
-                  {item.type === 'document' ? (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">Document</p>
-                        <h3 className="mt-1 line-clamp-2 text-sm font-semibold">{item.fileName || item.title}</h3>
-                        <p className="mt-2 line-clamp-2 text-xs text-slate-400">{item.description || 'Uploaded study document.'}</p>
-                        <p className="mt-2 text-xs text-slate-500">
-                          {item.fileMimeType || 'Unknown type'}
-                          {item.fileSize ? ` - ${Math.ceil(item.fileSize / 1024)} KB` : ''}
+                    {item.type === 'youtube' ? (
+                      <div className="mt-2 space-y-2">
+                        {getYoutubeThumbnail(item) ? (
+                          <img
+                            alt={item.title}
+                            className="aspect-video w-full rounded-xl border border-slate-800 object-cover"
+                            src={getYoutubeThumbnail(item)}
+                          />
+                        ) : (
+                          <div className="aspect-video rounded-xl border border-slate-800 bg-slate-950/60" />
+                        )}
+
+                        <h3 className="line-clamp-2 text-sm font-semibold">{item.title}</h3>
+                        <p className="line-clamp-2 text-xs text-slate-400">
+                          {item.summaryText || item.description || 'Transcript, summary, and embeddings are processed in background.'}
                         </p>
+
+                        <button
+                          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:bg-slate-800"
+                          onClick={() => openStudyView(item.id)}
+                          type="button"
+                        >
+                          Open Study View
+                        </button>
                       </div>
-                      <button
-                        className="rounded-lg bg-teal-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-teal-400"
-                        onClick={() => void openDocument(item)}
-                        type="button"
-                      >
-                        {item.fileMimeType?.includes('pdf') ? 'Preview / Download' : 'Open / Download'}
-                      </button>
-                    </div>
-                  ) : null}
-                </article>
-              ))}
+                    ) : null}
+
+                    {item.type === 'article' ? (
+                      <div className="mt-2 space-y-2">
+                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{toDomain(item.sourceUrl)}</p>
+                          <h3 className="mt-1 line-clamp-2 text-sm font-semibold">{item.title}</h3>
+                          <p className="mt-2 line-clamp-3 text-xs text-slate-400">{item.summaryText || item.description || 'Processing in background.'}</p>
+                        </div>
+                        {item.sourceUrl ? (
+                          <a
+                            className="inline-flex rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:bg-slate-800"
+                            href={item.sourceUrl}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            Open Link
+                          </a>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {item.type === 'document' ? (
+                      <div className="mt-2 space-y-3">
+                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                          <p className="text-xs uppercase tracking-wide text-slate-500">Document</p>
+                          <h3 className="mt-1 break-all text-sm font-semibold">{item.title || item.fileName}</h3>
+                          {item.fileName && item.title !== item.fileName ? (
+                            <p className="mt-1 text-[11px] text-slate-500">File: {item.fileName}</p>
+                          ) : null}
+                          <p className="mt-2 line-clamp-2 text-xs text-slate-400">{item.summaryText || item.description || 'Processing in background.'}</p>
+                          <p className="mt-2 text-xs text-slate-500">
+                            {item.fileMimeType || 'Unknown type'}
+                            {item.fileSize ? ` - ${Math.ceil(item.fileSize / 1024)} KB` : ''}
+                          </p>
+                        </div>
+                        <button
+                          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 transition hover:bg-slate-800"
+                          onClick={() => openStudyView(item.id)}
+                          type="button"
+                        >
+                          Open Study View
+                        </button>
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
             </div>
           )}
         </div>
-
-        <aside className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 md:p-5">
-          <h3 className="text-lg font-semibold">AI Study Chat</h3>
-          <p className="mt-1 text-sm text-slate-400">Ask questions based on the content saved in this capsule.</p>
-          <textarea
-            className="mt-3 h-32 w-full rounded-xl border border-slate-700 bg-slate-950/60 p-3 text-sm outline-none transition focus:border-teal-500"
-            onChange={(event) => setChatInput(event.target.value)}
-            placeholder="Ask your capsule..."
-            value={chatInput}
-          />
-          <button
-            className="mt-3 rounded-xl bg-teal-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-teal-400 disabled:opacity-60"
-            disabled={chatLoading}
-            onClick={() => void askChat()}
-            type="button"
-          >
-            {chatLoading ? 'Thinking...' : 'Ask'}
-          </button>
-          <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/50 p-3 text-sm text-slate-200">
-            {chatAnswer || 'Answer will appear here.'}
-          </div>
-        </aside>
       </section>
 
       <AddContentModal

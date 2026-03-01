@@ -18,9 +18,8 @@ type AddWebInput = {
 };
 
 type AddDocumentInput = {
-  title: string;
+  files: File[];
   description?: string;
-  file: File;
 };
 
 type AddContentModalProps = {
@@ -70,8 +69,7 @@ export function AddContentModal({
   const [webTitle, setWebTitle] = useState('');
   const [webDescription, setWebDescription] = useState('');
 
-  const [documentFile, setDocumentFile] = useState<File | null>(null);
-  const [documentTitle, setDocumentTitle] = useState('');
+  const [documentFiles, setDocumentFiles] = useState<File[]>([]);
   const [documentDescription, setDocumentDescription] = useState('');
 
   useEffect(() => {
@@ -84,8 +82,7 @@ export function AddContentModal({
     setWebUrl('');
     setWebTitle('');
     setWebDescription('');
-    setDocumentFile(null);
-    setDocumentTitle('');
+    setDocumentFiles([]);
     setDocumentDescription('');
   }, [open]);
 
@@ -118,15 +115,14 @@ export function AddContentModal({
   };
 
   const submitDocument = async () => {
-    if (!documentFile) {
-      setError('Document file is required.');
+    if (documentFiles.length === 0) {
+      setError('Select at least one document file or folder.');
       return;
     }
 
     setError(null);
     await onAddDocument({
-      file: documentFile,
-      title: documentTitle.trim() || documentFile.name,
+      files: documentFiles,
       description: documentDescription.trim() || undefined,
     });
   };
@@ -184,7 +180,7 @@ export function AddContentModal({
               onClick={() => void submitDocument()}
               type="button"
             >
-              {loading ? 'Uploading...' : 'Upload Document'}
+              {loading ? 'Uploading...' : 'Upload Files'}
             </button>
           ) : null}
         </>
@@ -214,7 +210,7 @@ export function AddContentModal({
             type="button"
           >
             <p className="text-sm font-semibold text-slate-100">Upload Document</p>
-            <p className="mt-1 text-xs text-slate-400">Upload a file with S3-backed storage.</p>
+            <p className="mt-1 text-xs text-slate-400">Upload files or folders (`.pdf`, `.txt`, `.md`, `.csv`).</p>
           </button>
         </div>
       ) : null}
@@ -267,33 +263,42 @@ export function AddContentModal({
 
       {mode === 'document' ? (
         <div className="space-y-3">
+          <p className="text-xs text-slate-400">Select document files</p>
           <input
-            accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+            accept=".pdf,.txt,.md,.markdown,.csv,application/pdf,text/plain,text/markdown,text/csv"
             className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-slate-200"
+            multiple
             onChange={(event) => {
-              const nextFile = event.target.files?.[0] ?? null;
-              setDocumentFile(nextFile);
-              if (nextFile && !documentTitle) {
-                setDocumentTitle(nextFile.name);
-              }
+              const nextFiles = Array.from(event.target.files ?? []);
+              setDocumentFiles(nextFiles);
             }}
             type="file"
           />
+          <p className="text-xs text-slate-400">Or select a folder</p>
           <input
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm outline-none transition focus:border-teal-500"
-            onChange={(event) => setDocumentTitle(event.target.value)}
-            placeholder="Title (optional)"
-            value={documentTitle}
+            accept=".pdf,.txt,.md,.markdown,.csv,application/pdf,text/plain,text/markdown,text/csv"
+            className="w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-slate-200"
+            multiple
+            onChange={(event) => {
+              const nextFiles = Array.from(event.target.files ?? []);
+              setDocumentFiles(nextFiles);
+            }}
+            type="file"
+            {...({
+              webkitdirectory: 'true',
+              directory: 'true',
+            } as Record<string, string>)}
           />
           <textarea
             className="min-h-24 w-full rounded-xl border border-slate-700 bg-slate-950/60 px-3 py-2 text-sm outline-none transition focus:border-teal-500"
             onChange={(event) => setDocumentDescription(event.target.value)}
-            placeholder="Description (optional)"
+            placeholder="Description for all selected files (optional)"
             value={documentDescription}
           />
-          {documentFile ? (
+          {documentFiles.length > 0 ? (
             <p className="text-xs text-slate-400">
-              Selected: {documentFile.name} ({Math.ceil(documentFile.size / 1024)} KB)
+              Selected: {documentFiles.length} file(s)
+              {` (${documentFiles.slice(0, 3).map((file) => file.name).join(', ')}${documentFiles.length > 3 ? ', ...' : ''})`}
             </p>
           ) : null}
         </div>
@@ -303,4 +308,3 @@ export function AddContentModal({
     </Modal>
   );
 }
-

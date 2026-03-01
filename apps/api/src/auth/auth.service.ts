@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +15,8 @@ import { SignupDto } from './signup.dto.js';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
@@ -21,8 +24,12 @@ export class AuthService {
   ) {}
 
   async signup(input: SignupDto) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    this.logger.log(`signup_attempt email=${normalizedEmail}`);
+
     const existing = await this.usersService.findByEmail(input.email);
     if (existing) {
+      this.logger.warn(`signup_conflict email=${normalizedEmail}`);
       throw new ConflictException('Email already in use');
     }
 
@@ -33,28 +40,39 @@ export class AuthService {
       passwordHash,
     });
     if (!user) {
+      this.logger.error(`signup_failed_create_user email=${normalizedEmail}`);
       throw new InternalServerErrorException('Failed to create user');
     }
 
+    this.logger.log(`signup_success userId=${user.id}`);
     return this.issueTokens(user.id, user.email, user.name);
   }
 
   async login(input: LoginDto) {
+    const normalizedEmail = input.email.trim().toLowerCase();
+    this.logger.log(`login_attempt email=${normalizedEmail}`);
+
     const user = await this.usersService.findByEmail(input.email);
     if (!user?.password) {
+      this.logger.warn(`login_failed_invalid_credentials email=${normalizedEmail}`);
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const ok = await compare(input.password, user.password);
     if (!ok) {
+      this.logger.warn(`login_failed_password_mismatch email=${normalizedEmail}`);
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    this.logger.log(`login_success userId=${user.id}`);
     return this.issueTokens(user.id, user.email, user.name);
   }
 
   async refresh(refreshToken?: string) {
+    this.logger.log('refresh_attempt');
+
     if (!refreshToken) {
+      this.logger.warn('refresh_failed_missing_token');
       throw new UnauthorizedException('Missing refresh token');
     }
 
@@ -64,19 +82,24 @@ export class AuthService {
 
     const user = await this.usersService.findById(payload.sub);
     if (!user?.refreshTokenHash) {
+      this.logger.warn(`refresh_failed_user_or_hash_missing userId=${payload.sub}`);
       throw new UnauthorizedException('Invalid refresh token');
     }
 
     const ok = await compare(refreshToken, user.refreshTokenHash);
     if (!ok) {
+      this.logger.warn(`refresh_failed_hash_mismatch userId=${payload.sub}`);
       throw new UnauthorizedException('Invalid refresh token');
     }
 
+    this.logger.log(`refresh_success userId=${user.id}`);
     return this.issueTokens(user.id, user.email, user.name);
   }
 
   async logout(userId: string) {
+    this.logger.log(`logout_attempt userId=${userId}`);
     await this.usersService.updateRefreshTokenHash(userId, null);
+    this.logger.log(`logout_success userId=${userId}`);
   }
 
   attachAuthCookies(res: Response, accessToken: string, refreshToken: string) {
@@ -105,6 +128,7 @@ export class AuthService {
   }
 
   private async issueTokens(userId: string, email: string, name: string) {
+    this.logger.log(`issue_tokens_started userId=${userId}`);
     const accessToken = await this.jwtService.signAsync(
       { sub: userId, email },
       {
@@ -121,6 +145,7 @@ export class AuthService {
 
     const refreshTokenHash = await hash(refreshToken, 12);
     await this.usersService.updateRefreshTokenHash(userId, refreshTokenHash);
+    this.logger.log(`issue_tokens_success userId=${userId}`);
 
     return {
       accessToken,

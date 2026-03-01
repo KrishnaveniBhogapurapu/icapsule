@@ -26,7 +26,12 @@ Dual-mode search orchestration with video-first behavior.
 - `YOUTUBE_FETCH_MODE=api` uses live YouTube API.
 - `YOUTUBE_FETCH_MODE=mock` serves a static local sample response.
 - `YOUTUBE_MOCK_FILE` controls the sample JSON path.
+- Mock loader accepts both payload shapes:
+- Raw YouTube `searchListResponse` payload for full-field visibility.
+- Normalized video contract payload `{ mode: 'video', query, results[], nextPageToken? }`.
+- Current default fixture (`.mock/youtube-search-response.json`) is seeded with raw `system design` YouTube API response fields.
 - Relative `YOUTUBE_MOCK_FILE` paths are resolved with fallback roots (`cwd`, parent, grandparent) to support different API start directories.
+- Full upstream payload logging should use safe serialization (JSON first, `inspect` fallback) instead of template-literal object interpolation, which collapses to `[object Object]`.
 
 ## Maintenance Rule
 - Update this file whenever code in this module changes (new feature, refactor, bugfix, rename, or file move).

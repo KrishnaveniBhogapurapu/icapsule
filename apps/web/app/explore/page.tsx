@@ -32,6 +32,22 @@ type PendingAdd =
     }
   | null;
 
+const CapsuleFallbackCover = ({ hasItems }: { hasItems: boolean }) => (
+  <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-br from-slate-800 via-slate-800/70 to-teal-950/50">
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(45,212,191,0.16),transparent_45%)]" />
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+      <svg aria-hidden className="h-10 w-10 text-slate-200/85" fill="none" viewBox="0 0 24 24">
+        <path d="M8 3h6l5 5v12a1 1 0 0 1-1 1H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M14 3v5h5" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M9 12h6M9 15h6M9 18h4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
+      </svg>
+      <p className="text-[11px] uppercase tracking-[0.16em] text-slate-200/80">
+        {hasItems ? 'Resources Inside' : 'No Cover'}
+      </p>
+    </div>
+  </div>
+);
+
 export default function ExplorePage() {
   const [activeTab, setActiveTab] = useState<ExploreTab>('capsules');
 
@@ -363,7 +379,7 @@ export default function ExplorePage() {
                       src={capsule.coverImageUrl}
                     />
                   ) : (
-                    <div className="aspect-video rounded-xl border border-slate-800 bg-gradient-to-br from-slate-800 via-slate-800/70 to-teal-900/40" />
+                    <CapsuleFallbackCover hasItems={capsule.itemCount > 0} />
                   )}
 
                   <h4 className="mt-3 line-clamp-1 text-lg font-semibold">{capsule.title}</h4>

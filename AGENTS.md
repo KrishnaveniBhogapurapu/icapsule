@@ -15,3 +15,10 @@
 - Code changed.
 - Relevant `AGENTS.md` updated.
 - If not updated, provide explicit justification.
+
+## Workspace Fixture Notes
+- `.mock/youtube-search-response.json` is the canonical local fixture for API mock mode and must stay aligned with the search video response contract.
+- Fixture can be either:
+- Raw YouTube API `searchListResponse` payload (`kind/etag/items/pageInfo/...`) for realistic mock inspection.
+- Normalized app contract payload `{ mode: 'video', query, results[], nextPageToken? }` where each result contains `videoId`, `title`, `channel`, `thumbnailUrl`, `embedUrl`, `watchUrl`, and `publishedAt`.
+- If fixture content changes (query dataset, result shape, pagination token), update this file and `apps/api/src/search/AGENTS.md` in the same task.

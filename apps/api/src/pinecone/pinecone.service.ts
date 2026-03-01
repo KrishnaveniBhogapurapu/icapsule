@@ -17,4 +17,8 @@ export class PineconeService {
   getNamespace(userId: string) {
     return this.client.Index(this.indexName).namespace(`user-${userId}`);
   }
+
+  getResourceNamespace(resourceId: string) {
+    return this.client.Index(this.indexName).namespace(`resource-${resourceId}`);
+  }
 }

@@ -3,6 +3,7 @@ import { BadGatewayException, Injectable, Logger, ServiceUnavailableException } 
 import { ConfigService } from '@nestjs/config';
 import { readFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
+import { inspect } from 'node:util';
 
 type TavilyResult = {
   title: string;
@@ -118,31 +119,8 @@ export class SearchService {
     }
 
     const data = (await response.json()) as YoutubeApiResponse;
-    const results = (data.items ?? [])
-      .map((item): YoutubeSearchResult | null => {
-        const videoId = item.id?.videoId;
-        if (!videoId) return null;
-
-        const snippet = item.snippet;
-        const title = snippet?.title ?? 'Untitled video';
-        const channel = snippet?.channelTitle ?? 'Unknown channel';
-        const thumbnailUrl =
-          snippet?.thumbnails?.high?.url ??
-          snippet?.thumbnails?.medium?.url ??
-          snippet?.thumbnails?.default?.url ??
-          '';
-
-        return {
-          videoId,
-          title,
-          channel,
-          thumbnailUrl,
-          embedUrl: `https://www.youtube.com/embed/${videoId}`,
-          watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
-          publishedAt: snippet?.publishedAt ?? '',
-        };
-      })
-      .filter((item): item is YoutubeSearchResult => item !== null);
+    this.logger.log(`youtube_api_response query="${query}" payload=${this.serializeForLog(data)}`);
+    const results = this.mapYoutubeApiItems(data.items);
 
     return {
       mode: 'video',
@@ -287,14 +265,9 @@ export class SearchService {
     for (const candidate of candidates) {
       try {
         const raw = await readFile(candidate, 'utf8');
-        const parsed = JSON.parse(raw) as YoutubeSearchResponse;
+        const parsed = JSON.parse(raw) as YoutubeSearchResponse | YoutubeApiResponse;
 
-        this.youtubeMockResponse = {
-          mode: 'video',
-          query: this.coerceString(parsed.query, 'mock-query'),
-          results: Array.isArray(parsed.results) ? parsed.results : [],
-          nextPageToken: this.coerceString(parsed.nextPageToken) || undefined,
-        };
+        this.youtubeMockResponse = this.normalizeMockYoutubeResponse(parsed);
         this.resolvedYoutubeMockFilePath = candidate;
         this.logger.log(`Loaded YouTube mock file from ${candidate}`);
         return this.youtubeMockResponse;
@@ -328,5 +301,66 @@ export class SearchService {
     ];
 
     return Array.from(new Set(candidates));
+  }
+
+  private normalizeMockYoutubeResponse(parsed: YoutubeSearchResponse | YoutubeApiResponse): YoutubeSearchResponse {
+    const parsedAsRaw = parsed as YoutubeApiResponse;
+    if (Array.isArray(parsedAsRaw.items)) {
+      return {
+        mode: 'video',
+        query: 'mock-query',
+        results: this.mapYoutubeApiItems(parsedAsRaw.items),
+        nextPageToken: this.coerceString(parsedAsRaw.nextPageToken) || undefined,
+      };
+    }
+
+    const parsedAsNormalized = parsed as YoutubeSearchResponse;
+    return {
+      mode: 'video',
+      query: this.coerceString(parsedAsNormalized.query, 'mock-query'),
+      results: Array.isArray(parsedAsNormalized.results) ? parsedAsNormalized.results : [],
+      nextPageToken: this.coerceString(parsedAsNormalized.nextPageToken) || undefined,
+    };
+  }
+
+  private mapYoutubeApiItems(items?: YoutubeApiResponse['items']): YoutubeSearchResult[] {
+    return (items ?? [])
+      .map((item): YoutubeSearchResult | null => {
+        const videoId = item.id?.videoId;
+        if (!videoId) return null;
+
+        const snippet = item.snippet;
+        const title = snippet?.title ?? 'Untitled video';
+        const channel = snippet?.channelTitle ?? 'Unknown channel';
+        const thumbnailUrl =
+          snippet?.thumbnails?.high?.url ??
+          snippet?.thumbnails?.medium?.url ??
+          snippet?.thumbnails?.default?.url ??
+          '';
+
+        return {
+          videoId,
+          title,
+          channel,
+          thumbnailUrl,
+          embedUrl: `https://www.youtube.com/embed/${videoId}`,
+          watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
+          publishedAt: snippet?.publishedAt ?? '',
+        };
+      })
+      .filter((item): item is YoutubeSearchResult => item !== null);
+  }
+
+  private serializeForLog(value: unknown) {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return inspect(value, {
+        depth: null,
+        maxArrayLength: null,
+        maxStringLength: null,
+        breakLength: 140,
+      });
+    }
   }
 }

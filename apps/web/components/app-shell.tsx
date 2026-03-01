@@ -9,6 +9,7 @@ type AppShellProps = {
   title: string;
   children: ReactNode;
   headerActions?: ReactNode;
+  mainClassName?: string;
 };
 
 type NavItem = {
@@ -30,7 +31,7 @@ const navItems: NavItem[] = [
   },
 ];
 
-export function AppShell({ title, children, headerActions }: AppShellProps) {
+export function AppShell({ title, children, headerActions, mainClassName }: AppShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { loading, authenticated } = useSession();
@@ -65,6 +66,8 @@ export function AppShell({ title, children, headerActions }: AppShellProps) {
 
   if (loading) return <main className="p-10">Loading...</main>;
   if (!authenticated) return null;
+
+  const resolvedMainClassName = mainClassName ?? 'mx-auto max-w-[1440px] px-4 py-6 md:px-8';
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -137,7 +140,7 @@ export function AppShell({ title, children, headerActions }: AppShellProps) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1440px] px-4 py-6 md:px-8">
+        <main className={resolvedMainClassName}>
           <div className="animate-page-in">{children}</div>
         </main>
       </div>

@@ -8,6 +8,7 @@ Drizzle schema and DB service wiring.
 - Keep migration lifecycle consistent with Drizzle.
 - Keep capsule schema fields aligned with UX metadata needs (`cover_image_url`, `tags_json`).
 - Keep item schema fields aligned with storage/document UX (`file_name`, `file_mime_type`, `file_size`).
+- Keep item processing fields aligned with ingestion guarantees (`processing_status`, `processing_error`, `transcript_text`, `summary_text`, `highlights_json`, `keywords_json`, `updated_at`).
 
 ## Guardrails
 - Schema changes require migration updates.

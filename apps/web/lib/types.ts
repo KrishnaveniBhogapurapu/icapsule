@@ -18,9 +18,23 @@ export type CapsuleItem = {
   id: string;
   capsuleId: string;
   type: 'youtube' | 'article' | 'document';
+  processingStatus?:
+    | 'pending'
+    | 'processing'
+    | 'ready'
+    | 'failed_invalid_video'
+    | 'failed_no_transcript'
+    | 'failed_transcript_too_short'
+    | 'failed_embedding'
+    | 'failed_processing';
+  processingError?: string;
   sourceUrl?: string | null;
   videoId?: string | null;
   thumbnailUrl?: string | null;
+  transcriptText?: string;
+  summaryText?: string;
+  highlightsJson?: string;
+  keywordsJson?: string;
   filePath?: string | null;
   fileName?: string | null;
   fileMimeType?: string | null;

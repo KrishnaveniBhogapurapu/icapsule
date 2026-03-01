@@ -8,7 +8,8 @@ Search-first AI-native personal knowledge system.
 - Frontend: Next.js App Router + TailwindCSS + TypeScript
 - Backend: NestJS + TypeScript
 - Database: PostgreSQL + Drizzle ORM
-- Vectors: Pinecone (namespace per user)
+- Queue: Bull + Redis (background ingestion jobs)
+- Vectors: Pinecone (namespace per resource/item)
 - AI: LangChain + OpenAI
 - Search: YouTube Data API (default) + Tavily (web mode)
 
@@ -56,6 +57,15 @@ Search-first AI-native personal knowledge system.
 - Ownership enforcement on all capsule mutations
 - Items add/list/delete by capsule
 - Document item metadata persisted (`fileName`, `fileMimeType`, `fileSize`)
+- Item ingestion lifecycle persisted per item:
+  - `processingStatus`, `processingError`
+  - `transcriptText`, `summaryText`, `highlightsJson`, `keywordsJson`
+- YouTube ingestion is strict and deterministic:
+  - validate video via YouTube Data API
+  - fetch transcript via SerpApi (`engine: "youtube_video_transcript"`, ASR-first with fallback)
+  - fail with explicit status (`failed_invalid_video`, `failed_no_transcript`, `failed_transcript_too_short`, `failed_embedding`)
+- Item ingestion runs in background after create (create is non-blocking).
+- Ingestion jobs are persisted in Bull queue (Redis-backed) with retry/backoff.
 - Signed storage URL support:
   - `POST /items/upload-url` for direct-to-storage uploads
   - `GET /items/:itemId/download-url` for signed open/download links
@@ -65,17 +75,25 @@ Search-first AI-native personal knowledge system.
 ### Ingestion + Embeddings
 
 - Article extraction via Readability
-- YouTube transcript extraction
+- YouTube transcript extraction via SerpApi `youtube_video_transcript` in queue worker jobs
 - PDF extraction from local file path or S3-compatible document location (`s3://bucket/key`)
-- Chunking with `RecursiveCharacterTextSplitter`
+- Token-estimated transcript chunking (~500-900 token windows with overlap)
 - Embedding with OpenAI embeddings
 - Pinecone upsert with metadata
 - PostgreSQL embedding metadata storage
 
+### Observability
+
+- Global HTTP request lifecycle logs (`request_started`, `request_completed`) with `x-request-id`.
+- Centralized exception logging with structured context (`method`, `path`, `status`, `userId`, `requestId`).
+- API error payloads include `requestId`, `path`, and `timestamp` to speed up debugging from frontend/network traces.
+
 ### Capsule RAG Chat
 
 - `POST /chat/capsules/:capsuleId`
+- `POST /chat/items/:itemId` (item-level ask)
 - Ownership-checked capsule chat
+- Ownership-checked item-level ask (enabled only when resource processing status is `ready`)
 - Pinecone retrieval with strict `user_id` + `capsule_id` filter
 - Context-injected LLM response
 - Citation metadata returned
@@ -95,7 +113,9 @@ Search-first AI-native personal knowledge system.
   - content-first item grid (YouTube/Web/Document cards)
   - modal `+ Add Content` flow with options (YouTube URL, Web link, Upload Document)
   - direct-to-Supabase Storage upload and signed open/download handling
-  - AI chat panel as secondary study tool
+  - expanded video study modal with full/half view, stored summary/highlights/keywords
+  - item-level Ask section backed by item embeddings
+  - sequential autoplay for adjacent video resources on ended event
 - Settings placeholder page (for upcoming preferences)
 
 ## Environment
@@ -105,9 +125,17 @@ Copy `.env.example` to `.env` and fill values.
 Required keys include:
 
 - `DATABASE_URL`
+- `REDIS_URL` (or `REDIS_HOST`/`REDIS_PORT` + optional auth/tls vars)
+- `REDIS_MAX_RETRIES_PER_REQUEST` (default `1`)
+- `REDIS_CONNECT_TIMEOUT_MS` (default `5000`)
+- `TRANSCRIPT_JOB_MAX_ATTEMPTS` (default `3`)
+- `TRANSCRIPT_JOB_BACKOFF_MS` (default `2000`)
+- `QUEUE_DASHBOARD_PATH` (default `/admin/queues`)
+- `WEB_ORIGIN` supports comma-separated allowed origins (for example `http://localhost:3000,http://127.0.0.1:3000`)
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`
 - `OPENAI_API_KEY`
 - `YOUTUBE_API_KEY`
+- `SERPAPI_API_KEY`
 - `YOUTUBE_FETCH_MODE` (`api` or `mock`)
 - `YOUTUBE_MOCK_FILE` (local sample JSON path for mock mode)
 - `TAVILY_API_KEY`
@@ -144,6 +172,10 @@ Default ports:
 - API: `3001`
 - Postgres: `5432`
 
+Queue dashboard:
+
+- `http://localhost:3001/admin/queues` (or `API_PORT + QUEUE_DASHBOARD_PATH`)
+
 ## API Surface (Core)
 
 - Auth: `/auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`
@@ -154,6 +186,7 @@ Default ports:
 - Progress: `/progress`, `/progress/mine`
 - Search: `/search/query` (`mode: "video" | "web"`, default `video`, optional `pageToken` for video pagination)
 - Chat: `/chat/capsules/:capsuleId`
+- Chat (item-level): `/chat/items/:itemId`
 
 ## Security Notes
 

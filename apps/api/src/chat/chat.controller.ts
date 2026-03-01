@@ -19,4 +19,14 @@ export class ChatController {
   ) {
     return this.chatService.chat(user.userId, capsuleId, body.message, body.topK ?? 5);
   }
+
+  @Post('items/:itemId')
+  @Throttle({ default: { ttl: 60_000, limit: 20 } })
+  queryItem(
+    @CurrentUser() user: { userId: string },
+    @Param('itemId') itemId: string,
+    @Body() body: ChatQueryDto,
+  ) {
+    return this.chatService.chatOnItem(user.userId, itemId, body.message, body.topK ?? 5);
+  }
 }

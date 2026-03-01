@@ -6,6 +6,7 @@ Resume-only progress tracking.
 ## Responsibilities
 - Upsert `last_position_seconds` and `last_opened_at`.
 - List per-user progress entries.
+- Emit structured progress logs for upsert create/update paths and missing item failures.
 
 ## Guardrails
 - Keep logic resume-centric; no completion or analytics coupling.
